@@ -12,7 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as EnergieRouteImport } from './routes/energie'
 import { Route as EvenementenRouteImport } from './routes/evenementen'
-import { Route as ReviewsRouteImport } from './routes/reviews'
+import { Route as ReviewsIndexRouteImport } from './routes/reviews.index'
+import { Route as ReviewsHuisIdRouteImport } from './routes/reviews.$huisId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -29,9 +30,14 @@ const EvenementenRoute = EvenementenRouteImport.update({
   path: '/evenementen',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ReviewsRoute = ReviewsRouteImport.update({
-  id: '/reviews',
-  path: '/reviews',
+const ReviewsIndexRoute = ReviewsIndexRouteImport.update({
+  id: '/reviews/',
+  path: '/reviews/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReviewsHuisIdRoute = ReviewsHuisIdRouteImport.update({
+  id: '/reviews/$huisId',
+  path: '/reviews/$huisId',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -39,34 +45,45 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/energie': typeof EnergieRoute
   '/evenementen': typeof EvenementenRoute
-  '/reviews': typeof ReviewsRoute
+  '/reviews/$huisId': typeof ReviewsHuisIdRoute
+  '/reviews/': typeof ReviewsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/energie': typeof EnergieRoute
   '/evenementen': typeof EvenementenRoute
-  '/reviews': typeof ReviewsRoute
+  '/reviews/$huisId': typeof ReviewsHuisIdRoute
+  '/reviews': typeof ReviewsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/energie': typeof EnergieRoute
   '/evenementen': typeof EvenementenRoute
-  '/reviews': typeof ReviewsRoute
+  '/reviews/$huisId': typeof ReviewsHuisIdRoute
+  '/reviews/': typeof ReviewsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/energie' | '/evenementen' | '/reviews'
+  fullPaths:
+    '/' | '/energie' | '/evenementen' | '/reviews/$huisId' | '/reviews/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/energie' | '/evenementen' | '/reviews'
-  id: '__root__' | '/' | '/energie' | '/evenementen' | '/reviews'
+  to: '/' | '/energie' | '/evenementen' | '/reviews/$huisId' | '/reviews'
+  id:
+    | '__root__'
+    | '/'
+    | '/energie'
+    | '/evenementen'
+    | '/reviews/$huisId'
+    | '/reviews/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   EnergieRoute: typeof EnergieRoute
   EvenementenRoute: typeof EvenementenRoute
-  ReviewsRoute: typeof ReviewsRoute
+  ReviewsHuisIdRoute: typeof ReviewsHuisIdRoute
+  ReviewsIndexRoute: typeof ReviewsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -92,11 +109,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EvenementenRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/reviews': {
-      id: '/reviews'
+    '/reviews/': {
+      id: '/reviews/'
       path: '/reviews'
-      fullPath: '/reviews'
-      preLoaderRoute: typeof ReviewsRouteImport
+      fullPath: '/reviews/'
+      preLoaderRoute: typeof ReviewsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reviews/$huisId': {
+      id: '/reviews/$huisId'
+      path: '/reviews/$huisId'
+      fullPath: '/reviews/$huisId'
+      preLoaderRoute: typeof ReviewsHuisIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -106,7 +130,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   EnergieRoute: EnergieRoute,
   EvenementenRoute: EvenementenRoute,
-  ReviewsRoute: ReviewsRoute,
+  ReviewsHuisIdRoute: ReviewsHuisIdRoute,
+  ReviewsIndexRoute: ReviewsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
