@@ -1,14 +1,16 @@
 import express from 'express'
 import { db } from './db.js'
+import reviewVerzoekRouter from './reviewVerzoek.js'
 
 const app = express()
+app.use(express.json())
+
+app.use('/api/review-verzoek', reviewVerzoekRouter)
 
 app.get('/api/test', async (req, res) => {
   const [rows] = await db.execute('SELECT 1 + 1 AS uitkomst')
   res.json(rows)
 })
-
-app.listen(3000, () => console.log('Back-end draait op poort 3000'))
 
 app.get('/api/energie', async (req, res) => {
   try {
@@ -42,7 +44,7 @@ app.get('/api/energie/per-huis', async (req, res) => {
 app.get('/api/huizen', async (req, res) => {
   try {
     const [rows] = await db.execute(`
-      SELECT huis_id, stad, adres
+      SELECT huis_id, stad, Adres AS adres
       FROM huis
       ORDER BY huis_id
     `)
@@ -102,3 +104,5 @@ app.get('/api/reviews/:huisId', async (req, res) => {
     res.status(500).json({ fout: 'Kon reviews niet ophalen' })
   }
 })
+
+app.listen(3000, () => console.log('Back-end draait op poort 3000'))

@@ -20,3 +20,12 @@ export type Review = {
   positief: string | null
   negatief: string | null
 }
+export type Ontvanger = {
+  student_id: number
+  voornaam: string | null
+  achternaam: string | null
+  email: string
+  huis_id: number
+  stad: string
+  adres: string
+}
