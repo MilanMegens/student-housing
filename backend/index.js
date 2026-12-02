@@ -1,11 +1,13 @@
 import express from 'express'
 import { db } from './db.js'
 import reviewVerzoekRouter from './reviewVerzoek.js'
+import reviewPlaatsenRouter from './reviewPlaatsen.js'
 
 const app = express()
 app.use(express.json())
 
 app.use('/api/review-verzoek', reviewVerzoekRouter)
+app.use('/api/review', reviewPlaatsenRouter)
 
 app.get('/api/test', async (req, res) => {
   const [rows] = await db.execute('SELECT 1 + 1 AS uitkomst')
