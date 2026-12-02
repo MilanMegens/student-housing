@@ -1,26 +1,49 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { useState } from 'react'
+import ReviewVerzoekModal from '../components/ReviewVerzoekModal'
 import Sterren from '../components/Sterren'
 import { formatScore } from '../components/score'
-import type { Locatie } from '../types'
+import type { Locatie, Ontvanger } from '../types'
 
 export const Route = createFileRoute('/reviews/')({
-  loader: async (): Promise<Locatie[]> => {
-    const res = await fetch('/api/reviews/locaties')
-    return res.json()
+  loader: async () => {
+    const [locaties, ontvangers] = await Promise.all([
+      fetch('/api/reviews/locaties').then((r) => r.json() as Promise<Locatie[]>),
+      fetch('/api/review-verzoek/ontvangers').then((r) => r.json() as Promise<Ontvanger[]>),
+    ])
+    return { locaties, ontvangers }
   },
   component: Reviews,
 })
 
 function Reviews() {
-  const locaties = Route.useLoaderData()
+  const { locaties, ontvangers } = Route.useLoaderData()
+  const [verzoekOpen, setVerzoekOpen] = useState(false)
 
   return (
-    <div className="p-8">
-        <div className="mb-[10px]">
+    <div className="p-8 flex flex-col gap-6">
+      <div className="">
           <div className="text-xs text-donkerblauw font-extrabold tracking-widest">DUURZAAMHEID</div>
           <div className="text-3xl mt-[6px] mx-0 mb-[7px]">Energie & gas</div>
           <div className="text-xs text-zinc-500">Bekijk het energie- en gasverbruik per periode en per huis.</div>
       </div>
+      <div className="flex justify-start">
+        <button
+          onClick={() => setVerzoekOpen(true)}
+          className="inline-flex items-center gap-2 rounded-xl bg-blauw px-5 py-3 font-semibold text-white hover:bg-donkerblauw transition"
+        >
+          <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path d="M3 7l9 6 9-6" />
+          </svg>
+          Review vragen
+        </button>
+      </div>
+
+      {verzoekOpen && (
+        <ReviewVerzoekModal locaties={locaties} ontvangers={ontvangers} onSluit={() => setVerzoekOpen(false)} />
+      )}
+
       <div className="bg-white rounded-2xl border border-[#dce4ee] overflow-hidden">
         <table className="w-full text-left">
           <thead className="bg-lichtblauw/60">
