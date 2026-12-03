@@ -1,12 +1,9 @@
+import { useState, type FormEvent } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/evenementen')({
   component: Evenementen,
 })
-
-import { useState, type FormEvent } from 'react'
-
-
 
 type Evenement = {
   id: number
@@ -44,6 +41,13 @@ function Evenementen() {
   const [zoekterm, setZoekterm] = useState('')
   const [formulierOpen, setFormulierOpen] = useState(false)
 
+  // Houdt bij welk evenement wordt bewerkt.
+  // null betekent dat we een nieuw evenement aanmaken.
+  const [bewerkenId, setBewerkenId] = useState<number | null>(null)
+
+  // Houdt bij welk evenement eventueel verwijderd wordt.
+  const [verwijderId, setVerwijderId] = useState<number | null>(null)
+
   const [naam, setNaam] = useState('')
   const [datum, setDatum] = useState('')
   const [tijd, setTijd] = useState('')
@@ -62,32 +66,94 @@ function Evenementen() {
     })
     .sort((a, b) => a.datum.localeCompare(b.datum))
 
-  function voegEvenementToe(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-
-    const nieuwEvenement: Evenement = {
-      id: Date.now(),
-      naam,
-      datum,
-      tijd,
-      huis,
-    }
-
-    setEvenementen((vorigeEvenementen) => [
-      ...vorigeEvenementen,
-      nieuwEvenement,
-    ])
-
+  // Opent een leeg formulier voor een nieuw evenement.
+  function openNieuwFormulier() {
+    setBewerkenId(null)
     setNaam('')
     setDatum('')
     setTijd('')
     setHuis('')
+    setFormulierOpen(true)
+  }
+
+  // Opent het formulier met de bestaande gegevens.
+  function openBewerkFormulier(evenement: Evenement) {
+    setBewerkenId(evenement.id)
+    setNaam(evenement.naam)
+    setDatum(evenement.datum)
+    setTijd(evenement.tijd)
+    setHuis(evenement.huis)
+    setFormulierOpen(true)
+  }
+
+  // Sluit het formulier en maakt de velden weer leeg.
+  function sluitFormulier() {
     setFormulierOpen(false)
+    setBewerkenId(null)
+    setNaam('')
+    setDatum('')
+    setTijd('')
+    setHuis('')
+  }
+
+  // Slaat een nieuw evenement op of werkt een bestaand evenement bij.
+  function bewerkOfVoegToe(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    if (bewerkenId !== null) {
+      // Er wordt een bestaand evenement bewerkt.
+      setEvenementen((vorigeEvenementen) =>
+        vorigeEvenementen.map((evenement) =>
+          evenement.id === bewerkenId
+            ? {
+                ...evenement,
+                naam,
+                datum,
+                tijd,
+                huis,
+              }
+            : evenement,
+        ),
+      )
+    } else {
+      // Er wordt een nieuw evenement aangemaakt.
+      const nieuwEvenement: Evenement = {
+        id: Date.now(),
+        naam,
+        datum,
+        tijd,
+        huis,
+      }
+
+      setEvenementen((vorigeEvenementen) => [
+        ...vorigeEvenementen,
+        nieuwEvenement,
+      ])
+    }
+
+    sluitFormulier()
+  }
+
+  // Verwijdert het gekozen evenement.
+  function verwijderEvenement() {
+    if (verwijderId === null) return
+
+    setEvenementen((vorigeEvenementen) =>
+      vorigeEvenementen.filter(
+        (evenement) => evenement.id !== verwijderId,
+      ),
+    )
+
+    setVerwijderId(null)
   }
 
   function formatteerDatum(datum: string) {
     return new Date(`${datum}T12:00:00`).toLocaleDateString('nl-NL')
   }
+
+  const evenementOmTeVerwijderen = evenementen.find(
+    (evenement) => evenement.id === verwijderId,
+  )
 
   return (
     <div className="min-h-screen bg-gray-50 p-8 font-sans">
@@ -114,7 +180,7 @@ function Evenementen() {
 
           <button
             type="button"
-            onClick={() => setFormulierOpen(true)}
+            onClick={openNieuwFormulier}
             className="rounded-lg bg-blauw px-5 py-3 font-semibold text-white transition hover:bg-donkerblauw"
           >
             + Nieuw evenement
@@ -140,6 +206,7 @@ function Evenementen() {
                   <th className="px-6 py-4 font-semibold">Datum</th>
                   <th className="px-6 py-4 font-semibold">Tijd</th>
                   <th className="px-6 py-4 font-semibold">Huis</th>
+                  <th className="px-6 py-4 text-right font-semibold">Acties</th>
                 </tr>
               </thead>
 
@@ -158,13 +225,67 @@ function Evenementen() {
                     <td className="px-6 py-4 text-grijsblauw">
                       {evenement.huis}
                     </td>
+
+                    {/* Bewerk- en verwijderknoppen */}
+                    <td className="px-6 py-4">
+                      <div className="flex justify-end gap-3">
+                        <button
+                          type="button"
+                          onClick={() => openBewerkFormulier(evenement)}
+                          title="Evenement bewerken"
+                          aria-label={`Bewerk ${evenement.naam}`}
+                          className="rounded-lg p-2 text-blauw transition hover:bg-lichtblauw"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <path d="M12 20h9" />
+                            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+                          </svg>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setVerwijderId(evenement.id)}
+                          title="Evenement verwijderen"
+                          aria-label={`Verwijder ${evenement.naam}`}
+                          className="rounded-lg p-2 text-red-600 transition hover:bg-red-50"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <path d="M3 6h18" />
+                            <path d="M8 6V4h8v2" />
+                            <path d="m19 6-1 14H6L5 6" />
+                            <path d="M10 11v5" />
+                            <path d="M14 11v5" />
+                          </svg>
+                        </button>
+                      </div>
+                    </td>
                   </tr>
                 ))}
 
                 {gefilterdeEvenementen.length === 0 && (
                   <tr>
                     <td
-                      colSpan={4}
+                      colSpan={5}
                       className="px-6 py-10 text-center text-grijsblauw"
                     >
                       Geen evenementen gevonden.
@@ -177,18 +298,20 @@ function Evenementen() {
         </div>
       </div>
 
-      {/* Formulier om een evenement toe te voegen */}
+      {/* Formulier voor nieuw evenement of bewerken */}
       {formulierOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
             <div className="mb-6 flex items-center justify-between">
               <h2 className="font-heading text-xl font-bold text-donkerblauw">
-                Nieuw evenement
+                {bewerkenId === null
+                  ? 'Nieuw evenement'
+                  : 'Evenement bewerken'}
               </h2>
 
               <button
                 type="button"
-                onClick={() => setFormulierOpen(false)}
+                onClick={sluitFormulier}
                 className="text-2xl text-grijsblauw hover:text-donkerblauw"
                 aria-label="Formulier sluiten"
               >
@@ -196,7 +319,7 @@ function Evenementen() {
               </button>
             </div>
 
-            <form onSubmit={voegEvenementToe} className="space-y-4">
+            <form onSubmit={bewerkOfVoegToe} className="space-y-4">
               <div>
                 <label
                   htmlFor="naam"
@@ -270,7 +393,7 @@ function Evenementen() {
               <div className="flex justify-end gap-3 pt-4">
                 <button
                   type="button"
-                  onClick={() => setFormulierOpen(false)}
+                  onClick={sluitFormulier}
                   className="rounded-lg border border-gray-300 px-5 py-3 font-semibold text-grijsblauw hover:bg-gray-50"
                 >
                   Annuleren
@@ -280,10 +403,53 @@ function Evenementen() {
                   type="submit"
                   className="rounded-lg bg-blauw px-5 py-3 font-semibold text-white hover:bg-donkerblauw"
                 >
-                  Evenement toevoegen
+                  {bewerkenId === null
+                    ? 'Evenement toevoegen'
+                    : 'Wijzigingen opslaan'}
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Bevestigingspopup voor verwijderen */}
+      {verwijderId !== null && evenementOmTeVerwijderen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+            <h2 className="font-heading text-xl font-bold text-donkerblauw">
+              Evenement verwijderen?
+            </h2>
+
+            <p className="mt-3 text-grijsblauw">
+              Weet je zeker dat je het evenement{' '}
+              <span className="font-semibold text-donkerblauw">
+                {evenementOmTeVerwijderen.naam}
+              </span>{' '}
+              wilt verwijderen?
+            </p>
+
+            <p className="mt-2 text-sm text-grijsblauw">
+              Deze actie kan niet ongedaan worden gemaakt.
+            </p>
+
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setVerwijderId(null)}
+                className="rounded-lg border border-gray-300 px-5 py-3 font-semibold text-grijsblauw hover:bg-gray-50"
+              >
+                Nee
+              </button>
+
+              <button
+                type="button"
+                onClick={verwijderEvenement}
+                className="rounded-lg bg-red-600 px-5 py-3 font-semibold text-white transition hover:bg-red-700"
+              >
+                Ja, verwijderen
+              </button>
+            </div>
           </div>
         </div>
       )}
