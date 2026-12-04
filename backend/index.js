@@ -107,4 +107,14 @@ app.get('/api/reviews/:huisId', async (req, res) => {
   }
 })
 
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const map = path.dirname(fileURLToPath(import.meta.url))
+const dist = path.join(map, '../frontend/dist')
+
+app.use(express.static(dist))
+
+app.get(/^\/(?!api).*/, (req, res) => res.sendFile(path.join(dist, 'index.html')))
+
 app.listen(3000, () => console.log('Back-end draait op poort 3000'))
