@@ -1,0 +1,5 @@
+node_modules
+dist
+frontend/src/routeTree.gen.ts
+*.sql
+package-lock.json
