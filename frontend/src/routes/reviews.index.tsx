@@ -2,6 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import ReviewVerzoekModal from '../components/ReviewVerzoekModal'
 import Sterren from '../components/Sterren'
+import Stad from '../assets/stad.svg?react'
 import { formatScore } from '../components/score'
 import type { Locatie, Ontvanger } from '../types'
 
@@ -59,13 +60,9 @@ function Reviews() {
               <tr key={locatie.huis_id} className="hover:bg-lichtblauw/30 transition">
                 <td className="px-8 py-5">
                   <div className="flex items-center gap-4">
-                    <span className="w-11 h-11 rounded-xl bg-lichtblauw flex items-center justify-center text-blauw">
-                      <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16" />
-                        <path d="M14 9h5a1 1 0 0 1 1 1v11" />
-                        <path d="M3 21h18M8 8h2M8 12h2M8 16h2M17 13h0M17 17h0" />
-                      </svg>
-                    </span>
+                   <span className="w-11 h-11 rounded-xl bg-lichtblauw flex items-center justify-center text-blauw">
+  <Stad className="w-7 h-7" />
+</span>
                     <span className="font-semibold text-donkerblauw">{locatie.stad}</span>
                   </div>
                 </td>

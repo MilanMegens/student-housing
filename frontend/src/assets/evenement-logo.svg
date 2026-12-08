@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="84.000008mm"
+   height="84mm"
+   viewBox="0 0 84.000008 84"
+   version="1.1"
+   id="svg1"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <title
+     id="title4">Evenement Logo bestand</title>
+  <defs
+     id="defs1" />
+  <g
+     id="layer1"
+     transform="translate(-62.999997,-106.5)">
+    <g
+       id="g10">
+      <circle
+         style="display:inline;fill:#06336c;fill-opacity:1;stroke-width:0.265;stroke-dasharray:none"
+         id="path1"
+         cx="105"
+         cy="148.5"
+         r="42" />
+      <g
+         id="g9">
+        <path
+           id="rect1"
+           style="display:inline;fill:#ffffff;fill-opacity:0.65;stroke-width:1"
+           d="m 94.105319,126.23829 v 3.76153 H 82.499826 v 7.43003 h 45.000354 v -7.43003 h -11.45873 v -3.76153 h -1.30949 v 3.76153 H 95.415317 v -3.76153 z m 33.394861,11.19156 v 1.35186 h 5.1e-4 v -1.35186 z m 0,1.35186 H 82.499826 v 28.21843 h 45.000354 z m -45.000354,0 v -1.35186 h -5.17e-4 v 1.35186 z" />
+        <g
+           id="g8"
+           style="display:inline">
+          <circle
+             style="fill:#06336c;fill-opacity:1;stroke-width:1"
+             id="path4"
+             cx="90.421356"
+             cy="147.10834"
+             r="2.7" />
+          <circle
+             style="fill:#06336c;fill-opacity:1;stroke-width:1"
+             id="circle4"
+             cx="90.421356"
+             cy="158.89493"
+             r="2.7" />
+          <circle
+             style="fill:#06336c;fill-opacity:1;stroke-width:1"
+             id="circle5"
+             cx="105"
+             cy="147.10834"
+             r="2.7" />
+          <circle
+             style="fill:#06336c;fill-opacity:1;stroke-width:1"
+             id="circle6"
+             cx="105"
+             cy="158.89493"
+             r="2.7" />
+          <circle
+             style="fill:#06336c;fill-opacity:1;stroke-width:1"
+             id="circle7"
+             cx="119.04592"
+             cy="147.10834"
+             r="2.7" />
+          <circle
+             style="fill:#06336c;fill-opacity:1;stroke-width:1"
+             id="circle8"
+             cx="119.04592"
+             cy="158.89493"
+             r="2.7" />
+        </g>
+      </g>
+    </g>
+  </g>
+  <metadata
+     id="metadata4">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:title>Evenement Logo bestand</dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+</svg>
