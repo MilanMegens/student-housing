@@ -3,10 +3,10 @@ import crypto from 'node:crypto'
 import { db } from './db.js'
 import { verstuurMail } from './mailer.js'
 import { reviewVerzoekMail } from './mail/reviewVerzoek.js'
+import { geldigeEmail } from './validatie.js'
 
 const router = express.Router()
 const MAX_ONTVANGERS = 200
-const geldigeEmail = (email) => typeof email === 'string' && email.length <= 100 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 const geldigId = (id) => Number.isInteger(id) && id > 0
 
 async function haalBewonersOp() {
@@ -79,10 +79,12 @@ router.post('/', async (req, res) => {
     for (const o of ontvangers.values()) {
       const token = crypto.randomBytes(32).toString('hex')
       try {
-        await db.execute(
-          'INSERT INTO review_verzoek (token, huis_id, student_id, email) VALUES (?, ?, ?, ?)',
-          [token, o.huis_id, o.student_id, o.email],
-        )
+        await db.execute('INSERT INTO review_verzoek (token, huis_id, student_id, email) VALUES (?, ?, ?, ?)', [
+          token,
+          o.huis_id,
+          o.student_id,
+          o.email,
+        ])
         const mail = reviewVerzoekMail({ voornaam: o.voornaam, token })
         await verstuurMail({ aan: o.email, ...mail })
         verstuurd++

@@ -1,9 +1,9 @@
 import express from 'express'
 import { db } from './db.js'
+import { geldigeToken } from './validatie.js'
 
 const router = express.Router()
 const MAX_TEKST = 255
-const geldigeToken = (token) => /^[a-f0-9]{64}$/.test(token)
 
 async function zoekVerzoek(token, verbinding = db, opslot = false) {
   const [rows] = await verbinding.execute(
