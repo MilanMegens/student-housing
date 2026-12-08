@@ -1,11 +1,7 @@
-import express from 'express'
-import { db } from './db.js'
+import app from './api.js'
 
-const app = express()
-
-app.get('/api/test', async (req, res) => {
-  const [rows] = await db.execute('SELECT 1 + 1 AS uitkomst')
-  res.json(rows)
-})
-
-app.listen(3000, () => console.log('Back-end draait op poort 3000'))
+// Alleen het starten van de server staat hier. De routes staan in app.js,
+// zodat de tests de API kunnen aanroepen zonder dat de server echt start.
+const poort = process.env.PORT || 3000
+app.listen(poort, () => console.log(`Back-end draait op poort ${poort}`))
+ 
