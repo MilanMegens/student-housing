@@ -1,6 +1,8 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
+import Bewerk from '../assets/bewerk.svg?react'
+import Verwijder from '../assets/verwijder.svg?react'
 
 export const Route = createFileRoute('/evenementen')({
   component: Evenementen,
@@ -360,20 +362,7 @@ function Evenementen() {
                           aria-label={`Bewerk ${evenement.naam}`}
                           className="rounded-lg p-2 text-blauw transition hover:bg-lichtblauw"
                         >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="20"
-                            height="20"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          >
-                            <path d="M12 20h9" />
-                            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
-                          </svg>
+                          <Bewerk className="w-7 h-7" />
                         </button>
 
                         <button
@@ -383,23 +372,7 @@ function Evenementen() {
                           aria-label={`Verwijder ${evenement.naam}`}
                           className="rounded-lg p-2 text-red-600 transition hover:bg-red-50"
                         >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="20"
-                            height="20"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          >
-                            <path d="M3 6h18" />
-                            <path d="M8 6V4h8v2" />
-                            <path d="m19 6-1 14H6L5 6" />
-                            <path d="M10 11v5" />
-                            <path d="M14 11v5" />
-                          </svg>
+                          <Verwijder className="w-7 h-7" />
                         </button>
                       </div>
                     </td>

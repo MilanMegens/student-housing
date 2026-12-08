@@ -1,8 +1,8 @@
 import logo from '../assets/logo.png'
-import Huisje from '../assets/huisje.svg?react'
-import Kalender from '../assets/kalender.svg?react'
-import Bliksem from '../assets/bliksem.svg?react'
-import Tekstballon from '../assets/tekstballon.svg?react'
+import DashboardHome from '../assets/dashboard-home.svg?react'
+import EvenementLogo from '../assets/evenement-logo.svg?react'
+import EnergieBliksem from '../assets/energie-bliksem.svg?react'
+import TekstblokLogo from '../assets/tekstblok-logo.svg?react'
 import { Link } from '@tanstack/react-router'
 
 export default function Sidebar() {
@@ -13,28 +13,28 @@ export default function Sidebar() {
         <ul className="flex flex-col gap-7">
             <li>
                 <Link to="/" className="flex items-center gap-3 text-grijsblauw font-medium text-base hover:text-donkerblauw hover:scale-102 transition data-[status=active]:text-donkerblauw data-[status=active]:scale-102 data-[status=active]:underline data-[status=active]:decoration-oranje data-[status=active]:decoration-2 data-[status=active]:underline-offset-8">
-                    <Huisje className="w-5 h-5" />
+                    <DashboardHome className="w-8 h-8" />
                     Dashboard / Home
                 </Link>
             </li>
 
             <li>
                 <Link to="/evenementen" className="flex items-center gap-3 text-grijsblauw font-medium text-base hover:text-donkerblauw hover:scale-102 transition data-[status=active]:text-donkerblauw data-[status=active]:scale-102 data-[status=active]:underline data-[status=active]:decoration-oranje data-[status=active]:decoration-2 data-[status=active]:underline-offset-8">
-                    <Kalender className="w-5 h-5" />
+                    <EvenementLogo className="w-8 h-8" />
                     Evenementen
                 </Link>
             </li>
 
             <li>
                 <Link to="/energie" className="flex items-center gap-3 text-grijsblauw font-medium text-base hover:text-donkerblauw hover:scale-102 transition data-[status=active]:text-donkerblauw data-[status=active]:scale-102 data-[status=active]:underline data-[status=active]:decoration-oranje data-[status=active]:decoration-2 data-[status=active]:underline-offset-8">
-                    <Bliksem className="w-5 h-5" />
+                  <EnergieBliksem className="w-8 h-8" />
                     Energie & gas
                 </Link>
             </li>
 
             <li>
                 <Link to="/reviews" className="flex items-center gap-3 text-grijsblauw font-medium text-base hover:text-donkerblauw hover:scale-102 transition data-[status=active]:text-donkerblauw data-[status=active]:scale-102 data-[status=active]:underline data-[status=active]:decoration-oranje data-[status=active]:decoration-2 data-[status=active]:underline-offset-8">
-                    <Tekstballon className="w-5 h-5" />
+                   <TekstblokLogo className="w-8 h-8" />
                     Reviews
                 </Link>
             </li>

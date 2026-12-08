@@ -2,6 +2,8 @@ import { createFileRoute, Link, notFound } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import ReviewItem from '../components/ReviewItem'
 import Sterren from '../components/Sterren'
+import Poppetje from '../assets/poppetje.svg?react'
+import Stad from '../assets/stad.svg?react'
 import { formatScore } from '../components/score'
 import type { HuisDetail, Review } from '../types'
 
@@ -73,23 +75,21 @@ function ReviewDetail() {
     <div className="p-8 flex flex-col gap-6">
       <div>
         <TerugLink />
-        <p className="mt-6 text-xs font-bold tracking-widest uppercase text-donkerblauw">{huis.stad}</p>
-        <h1 className="font-heading text-4xl font-bold text-donkerblauw mt-1">{huis.adres}</h1>
+<div className="mt-6 flex items-center gap-2">
+  <Stad className="w-8 h-8" />
+  <p className="text-xs font-bold tracking-widest uppercase text-donkerblauw">
+    {huis.stad}
+  </p>
+</div>        <h1 className="font-heading text-4xl font-bold text-donkerblauw mt-1">{huis.adres}</h1>
         <p className="mt-2 text-grijsblauw">Reviews en informatie voor deze locatie</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Kaart
-          waarde={String(huis.kamers_beschikbaar ?? '-')}
-          label="Kamers beschikbaar"
-          icoon={
-            <svg {...icoonProps}>
-              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-              <circle cx="9" cy="7" r="4" />
-              <path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" />
-            </svg>
-          }
-        />
+       <Kaart
+  waarde={String(huis.kamers_beschikbaar ?? '-')}
+  label="Kamers beschikbaar"
+  icoon={<Poppetje className="w-7 h-7" />}
+/>
         <Kaart
           waarde={huis.vierkante_meters !== null ? `${huis.vierkante_meters} m²` : '-'}
           label="Woonoppervlak"
