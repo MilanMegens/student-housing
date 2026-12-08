@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react'
+
+import { useEffect, useState, type FormEvent } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/evenementen')({
@@ -10,48 +11,77 @@ type Evenement = {
   naam: string
   datum: string
   tijd: string
+  huisId: number
   huis: string
 }
 
+type Huis = {
+  huis_id: number
+  stad: string
+  adres: string
+}
+
 function Evenementen() {
-  const [evenementen, setEvenementen] = useState<Evenement[]>([
-    {
-      id: 1,
-      naam: 'Kerstborrel',
-      datum: '2026-12-12',
-      tijd: '19:00',
-      huis: 'Huis A',
-    },
-    {
-      id: 2,
-      naam: 'Filmavond',
-      datum: '2026-12-18',
-      tijd: '20:00',
-      huis: 'Huis B',
-    },
-    {
-      id: 3,
-      naam: 'Nieuwjaarsborrel',
-      datum: '2027-01-05',
-      tijd: '18:30',
-      huis: 'Huis C',
-    },
-  ])
+  const [evenementen, setEvenementen] = useState<Evenement[]>([])
+  const [huizen, setHuizen] = useState<Huis[]>([])
 
   const [zoekterm, setZoekterm] = useState('')
   const [formulierOpen, setFormulierOpen] = useState(false)
-
-  // Houdt bij welk evenement wordt bewerkt.
-  // null betekent dat we een nieuw evenement aanmaken.
   const [bewerkenId, setBewerkenId] = useState<number | null>(null)
-
-  // Houdt bij welk evenement eventueel verwijderd wordt.
   const [verwijderId, setVerwijderId] = useState<number | null>(null)
 
   const [naam, setNaam] = useState('')
   const [datum, setDatum] = useState('')
   const [tijd, setTijd] = useState('')
-  const [huis, setHuis] = useState('')
+  const [huisId, setHuisId] = useState('')
+
+  const [laden, setLaden] = useState(true)
+  const [opslaanBezig, setOpslaanBezig] = useState(false)
+  const [verwijderenBezig, setVerwijderenBezig] = useState(false)
+  const [fout, setFout] = useState<string | null>(null)
+
+  // Haalt evenementen en huizen op uit de database.
+  useEffect(() => {
+    async function haalGegevensOp() {
+      try {
+        setLaden(true)
+        setFout(null)
+
+        const [evenementenResponse, huizenResponse] = await Promise.all([
+          fetch('/api/evenementen'),
+          fetch('/api/huizen'),
+        ])
+
+        if (!evenementenResponse.ok) {
+          throw new Error('Kon de evenementen niet ophalen.')
+        }
+
+        if (!huizenResponse.ok) {
+          throw new Error('Kon de huizen niet ophalen.')
+        }
+
+        const evenementenData: Evenement[] =
+          await evenementenResponse.json()
+
+        const huizenData: Huis[] = await huizenResponse.json()
+
+        setEvenementen(evenementenData)
+        setHuizen(huizenData)
+      } catch (error) {
+        console.error('Fout bij ophalen gegevens:', error)
+
+        setFout(
+          error instanceof Error
+            ? error.message
+            : 'Er is iets misgegaan bij het ophalen van de gegevens.',
+        )
+      } finally {
+        setLaden(false)
+      }
+    }
+
+    haalGegevensOp()
+  }, [])
 
   const gefilterdeEvenementen = evenementen
     .filter((evenement) => {
@@ -72,7 +102,8 @@ function Evenementen() {
     setNaam('')
     setDatum('')
     setTijd('')
-    setHuis('')
+    setHuisId('')
+    setFout(null)
     setFormulierOpen(true)
   }
 
@@ -82,7 +113,8 @@ function Evenementen() {
     setNaam(evenement.naam)
     setDatum(evenement.datum)
     setTijd(evenement.tijd)
-    setHuis(evenement.huis)
+    setHuisId(String(evenement.huisId))
+    setFout(null)
     setFormulierOpen(true)
   }
 
@@ -93,58 +125,141 @@ function Evenementen() {
     setNaam('')
     setDatum('')
     setTijd('')
-    setHuis('')
+    setHuisId('')
+    setFout(null)
   }
 
   // Slaat een nieuw evenement op of werkt een bestaand evenement bij.
-  function bewerkOfVoegToe(event: FormEvent<HTMLFormElement>) {
+  async function bewerkOfVoegToe(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    if (bewerkenId !== null) {
-      // Er wordt een bestaand evenement bewerkt.
-      setEvenementen((vorigeEvenementen) =>
-        vorigeEvenementen.map((evenement) =>
-          evenement.id === bewerkenId
-            ? {
-                ...evenement,
-                naam,
-                datum,
-                tijd,
-                huis,
-              }
-            : evenement,
-        ),
-      )
-    } else {
-      // Er wordt een nieuw evenement aangemaakt.
-      const nieuwEvenement: Evenement = {
-        id: Date.now(),
-        naam,
-        datum,
-        tijd,
-        huis,
-      }
+    if (opslaanBezig) return
 
-      setEvenementen((vorigeEvenementen) => [
-        ...vorigeEvenementen,
-        nieuwEvenement,
-      ])
+    setOpslaanBezig(true)
+    setFout(null)
+
+    const gegevens = {
+      naam: naam.trim(),
+      datum,
+      tijd,
+      huisId: Number(huisId),
     }
 
-    sluitFormulier()
+    try {
+      const isBewerken = bewerkenId !== null
+
+      const response = await fetch(
+        isBewerken
+          ? `/api/evenementen/${bewerkenId}`
+          : '/api/evenementen',
+        {
+          method: isBewerken ? 'PUT' : 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(gegevens),
+        },
+      )
+
+      if (!response.ok) {
+        const resultaat = await response.json().catch(() => null)
+
+        throw new Error(
+          resultaat?.fout ||
+            resultaat?.bericht ||
+            'Het evenement kon niet worden opgeslagen.',
+        )
+      }
+
+      const geselecteerdHuis = huizen.find(
+        (huis) => huis.huis_id === gegevens.huisId,
+      )
+
+      const huisNaam = geselecteerdHuis
+        ? `${geselecteerdHuis.stad} - ${geselecteerdHuis.adres}`
+        : 'Onbekend huis'
+
+      if (isBewerken) {
+        setEvenementen((vorigeEvenementen) =>
+          vorigeEvenementen.map((evenement) =>
+            evenement.id === bewerkenId
+              ? {
+                  ...evenement,
+                  ...gegevens,
+                  huis: huisNaam,
+                }
+              : evenement,
+          ),
+        )
+      } else {
+        const resultaat = await response.json()
+
+        const nieuwEvenement: Evenement = {
+          id: resultaat.id,
+          ...gegevens,
+          huis: huisNaam,
+        }
+
+        setEvenementen((vorigeEvenementen) => [
+          ...vorigeEvenementen,
+          nieuwEvenement,
+        ])
+      }
+
+      sluitFormulier()
+    } catch (error) {
+      console.error('Fout bij opslaan evenement:', error)
+
+      setFout(
+        error instanceof Error
+          ? error.message
+          : 'Er is iets misgegaan bij het opslaan.',
+      )
+    } finally {
+      setOpslaanBezig(false)
+    }
   }
 
-  // Verwijdert het gekozen evenement.
-  function verwijderEvenement() {
-    if (verwijderId === null) return
+  // Verwijdert het gekozen evenement uit de database.
+  async function verwijderEvenement() {
+    if (verwijderId === null || verwijderenBezig) return
 
-    setEvenementen((vorigeEvenementen) =>
-      vorigeEvenementen.filter(
-        (evenement) => evenement.id !== verwijderId,
-      ),
-    )
+    setVerwijderenBezig(true)
+    setFout(null)
 
-    setVerwijderId(null)
+    try {
+      const response = await fetch(`/api/evenementen/${verwijderId}`, {
+        method: 'DELETE',
+      })
+
+      if (!response.ok) {
+        const resultaat = await response.json().catch(() => null)
+
+        throw new Error(
+          resultaat?.fout ||
+            resultaat?.bericht ||
+            'Het evenement kon niet worden verwijderd.',
+        )
+      }
+
+      setEvenementen((vorigeEvenementen) =>
+        vorigeEvenementen.filter(
+          (evenement) => evenement.id !== verwijderId,
+        ),
+      )
+
+      setVerwijderId(null)
+    } catch (error) {
+      console.error('Fout bij verwijderen evenement:', error)
+
+      setFout(
+        error instanceof Error
+          ? error.message
+          : 'Er is iets misgegaan bij het verwijderen.',
+      )
+    } finally {
+      setVerwijderenBezig(false)
+    }
   }
 
   function formatteerDatum(datum: string) {
@@ -187,6 +302,13 @@ function Evenementen() {
           </button>
         </div>
 
+        {/* Algemene foutmelding */}
+        {fout && !formulierOpen && (
+          <div className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">
+            {fout}
+          </div>
+        )}
+
         {/* Evenemententabel */}
         <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
           <div className="border-b border-gray-200 px-6 py-4">
@@ -194,7 +316,9 @@ function Evenementen() {
               Geplande evenementen
             </h2>
             <p className="mt-1 text-sm text-grijsblauw">
-              {gefilterdeEvenementen.length} evenement(en) gevonden
+              {laden
+                ? 'Evenementen laden...'
+                : `${gefilterdeEvenementen.length} evenement(en) gevonden`}
             </p>
           </div>
 
@@ -282,7 +406,7 @@ function Evenementen() {
                   </tr>
                 ))}
 
-                {gefilterdeEvenementen.length === 0 && (
+                {!laden && gefilterdeEvenementen.length === 0 && (
                   <tr>
                     <td
                       colSpan={5}
@@ -318,6 +442,12 @@ function Evenementen() {
                 ×
               </button>
             </div>
+
+            {fout && (
+              <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                {fout}
+              </div>
+            )}
 
             <form onSubmit={bewerkOfVoegToe} className="space-y-4">
               <div>
@@ -379,33 +509,43 @@ function Evenementen() {
                 >
                   Huis
                 </label>
-                <input
+                <select
                   id="huis"
-                  type="text"
                   required
-                  value={huis}
-                  onChange={(event) => setHuis(event.target.value)}
-                  placeholder="Bijvoorbeeld: Huis A"
-                  className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-blauw focus:ring-2 focus:ring-blauw/20"
-                />
+                  value={huisId}
+                  onChange={(event) => setHuisId(event.target.value)}
+                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 outline-none focus:border-blauw focus:ring-2 focus:ring-blauw/20"
+                >
+                  <option value="">Selecteer een huis</option>
+
+                  {huizen.map((huis) => (
+                    <option key={huis.huis_id} value={huis.huis_id}>
+                      {huis.stad} - {huis.adres}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="flex justify-end gap-3 pt-4">
                 <button
                   type="button"
                   onClick={sluitFormulier}
-                  className="rounded-lg border border-gray-300 px-5 py-3 font-semibold text-grijsblauw hover:bg-gray-50"
+                  disabled={opslaanBezig}
+                  className="rounded-lg border border-gray-300 px-5 py-3 font-semibold text-grijsblauw hover:bg-gray-50 disabled:opacity-50"
                 >
                   Annuleren
                 </button>
 
                 <button
                   type="submit"
-                  className="rounded-lg bg-blauw px-5 py-3 font-semibold text-white hover:bg-donkerblauw"
+                  disabled={opslaanBezig || huizen.length === 0}
+                  className="rounded-lg bg-blauw px-5 py-3 font-semibold text-white hover:bg-donkerblauw disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {bewerkenId === null
-                    ? 'Evenement toevoegen'
-                    : 'Wijzigingen opslaan'}
+                  {opslaanBezig
+                    ? 'Bezig met opslaan...'
+                    : bewerkenId === null
+                      ? 'Evenement toevoegen'
+                      : 'Wijzigingen opslaan'}
                 </button>
               </div>
             </form>
@@ -433,11 +573,19 @@ function Evenementen() {
               Deze actie kan niet ongedaan worden gemaakt.
             </p>
 
+            {fout && (
+              <p className="mt-3 text-sm text-red-600">{fout}</p>
+            )}
+
             <div className="mt-6 flex justify-end gap-3">
               <button
                 type="button"
-                onClick={() => setVerwijderId(null)}
-                className="rounded-lg border border-gray-300 px-5 py-3 font-semibold text-grijsblauw hover:bg-gray-50"
+                onClick={() => {
+                  setVerwijderId(null)
+                  setFout(null)
+                }}
+                disabled={verwijderenBezig}
+                className="rounded-lg border border-gray-300 px-5 py-3 font-semibold text-grijsblauw hover:bg-gray-50 disabled:opacity-50"
               >
                 Nee
               </button>
@@ -445,9 +593,10 @@ function Evenementen() {
               <button
                 type="button"
                 onClick={verwijderEvenement}
-                className="rounded-lg bg-red-600 px-5 py-3 font-semibold text-white transition hover:bg-red-700"
+                disabled={verwijderenBezig}
+                className="rounded-lg bg-red-600 px-5 py-3 font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
               >
-                Ja, verwijderen
+                {verwijderenBezig ? 'Bezig...' : 'Ja, verwijderen'}
               </button>
             </div>
           </div>

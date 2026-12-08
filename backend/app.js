@@ -1,3 +1,4 @@
+
 import express from 'express'
 import { db } from './db.js'
 import reviewVerzoekRouter from './reviewVerzoek.js'
@@ -122,7 +123,7 @@ function checkSleutel(req, res, next) {
   next()
 }
 
-// POST /api/metingen  Body: { "huis_id": 1, "elektriciteit": 2, "gas": 1 }
+// POST /api/metingen Body: { "huis_id": 1, "elektriciteit": 2, "gas": 1 }
 // Telt het verbruik op bij de huidige maand van dat huis in energiekosten
 app.post('/api/metingen', checkSleutel, async (req, res) => {
   const { huis_id, elektriciteit, gas } = req.body ?? {}
@@ -151,6 +152,136 @@ app.post('/api/metingen', checkSleutel, async (req, res) => {
   } catch (err) {
     console.error(err)
     res.status(500).json({ fout: 'Kon meting niet opslaan' })
+  }
+})
+
+// Haalt alle evenementen op uit de database.
+app.get('/api/evenementen', async (req, res) => {
+  try {
+    const [rows] = await db.execute(`
+      SELECT
+        e.evenement_id AS id,
+        e.titel AS naam,
+        DATE_FORMAT(e.datum, '%Y-%m-%d') AS datum,
+        DATE_FORMAT(e.datum, '%H:%i') AS tijd,
+        e.huis_id AS huisId,
+        CONCAT(
+          h.stad,
+          ' - ',
+          COALESCE(NULLIF(h.Adres, ''), CONCAT('Huis ', h.huis_id))
+        ) AS huis
+      FROM evenement e
+      INNER JOIN huis h ON e.huis_id = h.huis_id
+      ORDER BY e.datum
+    `)
+
+    res.json(rows)
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ fout: 'Kon evenementen niet ophalen' })
+  }
+})
+
+// Voegt een nieuw evenement toe.
+app.post('/api/evenementen', async (req, res) => {
+  try {
+    const { naam, datum, tijd, huisId } = req.body ?? {}
+
+    if (
+      typeof naam !== 'string' ||
+      !naam.trim() ||
+      typeof datum !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(datum) ||
+      typeof tijd !== 'string' ||
+      !/^\d{2}:\d{2}$/.test(tijd) ||
+      !Number.isInteger(Number(huisId)) ||
+      Number(huisId) <= 0
+    ) {
+      return res.status(400).json({ fout: 'Vul alle evenementgegevens correct in.' })
+    }
+
+    const [result] = await db.execute(
+      `INSERT INTO evenement (medewerker_id, huis_id, titel, datum)
+       VALUES (?, ?, ?, ?)`,
+      [1, Number(huisId), naam.trim(), `${datum} ${tijd}:00`],
+    )
+
+    res.status(201).json({
+      bericht: 'Evenement toegevoegd',
+      id: result.insertId,
+    })
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ fout: 'Kon evenement niet toevoegen' })
+  }
+})
+
+// Past een bestaand evenement aan.
+app.put('/api/evenementen/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id)
+    const { naam, datum, tijd, huisId } = req.body ?? {}
+
+    if (
+      !Number.isInteger(id) ||
+      id <= 0 ||
+      typeof naam !== 'string' ||
+      !naam.trim() ||
+      typeof datum !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(datum) ||
+      typeof tijd !== 'string' ||
+      !/^\d{2}:\d{2}$/.test(tijd) ||
+      !Number.isInteger(Number(huisId)) ||
+      Number(huisId) <= 0
+    ) {
+      return res.status(400).json({ fout: 'Vul alle evenementgegevens correct in.' })
+    }
+
+    const [bestaand] = await db.execute(
+      'SELECT evenement_id FROM evenement WHERE evenement_id = ?',
+      [id],
+    )
+
+    if (bestaand.length === 0) {
+      return res.status(404).json({ fout: 'Evenement niet gevonden' })
+    }
+
+    await db.execute(
+      `UPDATE evenement
+       SET huis_id = ?, titel = ?, datum = ?
+       WHERE evenement_id = ?`,
+      [Number(huisId), naam.trim(), `${datum} ${tijd}:00`, id],
+    )
+
+    res.json({ bericht: 'Evenement aangepast' })
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ fout: 'Kon evenement niet aanpassen' })
+  }
+})
+
+// Verwijdert een evenement.
+app.delete('/api/evenementen/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id)
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ fout: 'Ongeldig evenement-ID' })
+    }
+
+    const [result] = await db.execute(
+      'DELETE FROM evenement WHERE evenement_id = ?',
+      [id],
+    )
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ fout: 'Evenement niet gevonden' })
+    }
+
+    res.json({ bericht: 'Evenement verwijderd' })
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ fout: 'Kon evenement niet verwijderen' })
   }
 })
 
